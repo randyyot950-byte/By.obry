@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DarkNode :: Access Portal</title>
+  <style>
+    :root{
+      --bg:#0a0a0a;--fg:#b8ffb8;--accent:#00ff88;--muted:#7dde7d;--danger:#ff4d4d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;background:radial-gradient(1200px 600px at 50% -20%,rgba(0,255,136,.08),transparent 40%),var(--bg);
+      color:var(--fg);font-family:ui-monospace,Consolas,Menlo,monospace;overflow:hidden;
+    }
+    .wrap{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:14px}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;opacity:.9}
+    .brand{display:flex;gap:10px;align-items:center;color:var(--accent);text-shadow:0 0 8px rgba(0,255,136,.5);font-weight:700}
+    .led{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+    .term{
+      position:relative;border:1px solid rgba(0,255,136,.2);border-radius:14px;
+      background:linear-gradient(180deg,rgba(0,40,10,.5),rgba(0,0,0,.6));
+      box-shadow:0 0 18px rgba(0,255,136,.12), inset 0 0 24px rgba(0,255,136,.08);
+      overflow:hidden;
+    }
+    .titlebar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(0,255,136,.15)}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .red{background:#ff5050;box-shadow:0 0 8px #ff5050}
+    .ylw{background:#ffd24d;box-shadow:0 0 8px #ffd24d}
+    .grn{background:#69f0ae;box-shadow:0 0 8px #69f0ae}
+    .path{color:var(--muted)}
+    .screen{position:absolute;inset:46px 0 42px 0;padding:14px 16px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(0,255,136,.45) transparent;line-height:1.35}
+    .cursor{border-right:2px solid var(--accent);animation:blink .7s steps(1) infinite}
+    @keyframes blink{50%{border-color:transparent}}
+    .meta{position:absolute;inset:auto 0 0 0;display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid rgba(0,255,136,.15);background:linear-gradient(180deg,transparent,rgba(0,255,136,.06))}
+    .btn{
+      background:rgba(0,255,136,.1);color:var(--fg);border:1px solid var(--accent);
+      padding:6px 10px;border-radius:8px;font:inherit;cursor:pointer;
+      transition:transform .08s, background .2s, box-shadow .2s;user-select:none
+    }
+    .btn:hover{transform:translateY(-1px);background:rgba(0,255,136,.18)}
+    .btn:active{transform:none}
+    .nav{display:flex;flex-wrap:wrap;gap:6px}
+    .pill{font-size:12px;opacity:.85}
+    .danger{color:var(--danger);text-shadow:0 0 6px rgba(255,77,77,.6)}
+    .center{display:grid;place-items:center;height:100%}
+    .login{
+      width:min(520px,90vw);border:1px dashed rgba(0,255,136,.3);border-radius:12px;padding:16px;
+      background:rgba(0,255,136,.05)
+    }
+    label{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+    input{
+      width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,255,136,.25);
+      background:#000;color:var(--fg);outline:none;margin-top:4px
+    }
+    .mono{font-family:inherit}
+    .hint{font-size:11px;color:var(--muted)}
+    @media print{
+      body{overflow:visible}.wrap{height:auto}.screen{height:auto;overflow:visible}
+      header,footer,.nav,.meta{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="led"></span> DarkNode • .onion Portal (Simulasi)</div>
+      <div class="nav">
+        <button class="btn" id="btnLogin">Login</button>
+        <button class="btn" id="btnTerminal">Terminal</button>
+        <button class="btn" id="btnMarkets">Markets</button>
+        <button class="btn" id="btnForum">Forum</button>
+        <button class="btn" id="btnLeaks">Leaks</button>
+        <button class="btn" id="btnClear">Clear</button>
+      </div>
+    </header>
+
+    <main class="term">
+      <div class="titlebar">
+        <div class="dot red"></div><div class="dot ylw"></div><div class="dot grn"></div>
+        <span class="path">/tor/darknode</span>
+      </div>
+      <div id="screen" class="screen" aria-live="polite">
+        <div class="center">
+          <div class="login">
+            <div class="hint">Alamat .onion (fake):</div>
+            <div class="mono" style="margin:6px 0 12px 0;">darknodeportalxxxxxxxxxxxxxxxxxxxx.onion</div>
+            <label>Username</label>
+            <input id="u" placeholder="anon" class="mono"/>
+            <label>Password</label>
+            <input id="p" type="password" placeholder="••••••••" class="mono"/>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+              <button class="btn" id="go">CONNECT</button>
+              <span class="hint">Simulasi edukasi—tidak benar-benar terhubung ke Tor.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="pill" id="status">Idle</div>
+        <div class="pill">Tip: ketik <span class="mono">help</span> di Terminal.</div>
+      </div>
+    </main>
+
+    <footer>
+      <span>Semua konten hanyalah <strong>simulasi</strong> / roleplay untuk edukasi UI.</span>
+      <span class="pill">© DarkNode Demo</span>
+    </footer>
+  </div>
+
+  <script>
+    // Shortcuts
+    const screen = document.getElementById('screen');
+    const statusEl = document.getElementById('status');
+    function setStatus(s){ statusEl.textContent = s; }
+    function clearScreen(){ screen.innerHTML=''; }
+    const now = ()=> new Date().toISOString().replace('T',' ').split('.')[0];
+    const rnd = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+    const randId = ()=> Math.random().toString(36).slice(2,10);
+    const randIP = ()=> `${rnd(10,250)}.${rnd(0,255)}.${rnd(0,255)}.${rnd(1,254)}`;
+
+    // Typewriter
+    function typeLines(lines, speed=16){
+      return new Promise(resolve=>{
+        clearScreen();
+        const wrap = document.createElement('div');
+        screen.appendChild(wrap);
+        let i=0, j=0;
+        function tick(){
+          if(i>=lines.length){ resolve(); return; }
+          let el = wrap.lastElementChild;
+          if(!el){ el = document.createElement('div'); wrap.appendChild(el); }
+          const line = lines[i];
+          if(j<=line.length){
+            el.innerHTML = escapeHtml(line.slice(0,j))+'<span class="cursor"></span>';
+            j++; screen.scrollTop = screen.scrollHeight;
+            setTimeout(tick, speed);
+          }else{
+            el.textContent = line;
+            i++; j=0;
+            wrap.appendChild(document.createElement('div'));
+            setTimeout(tick, 60);
+          }
+        }
+        tick();
+      });
+    }
+    function escapeHtml(s){return s.replace(/[&<>"]/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]))}
+
+    // Views
+    function showLogin(){
+      clearScreen();
+      const box = document.createElement('div');
+      box.className='center';
+      box.innerHTML = `
+        <div class="login">
+          <div class="hint">Alamat .onion (fake):</div>
+          <div class="mono" style="margin:6px 0 12px 0;">darknodeportalxxxxxxxxxxxxxxxxxxxx.onion</div>
+          <label>Username</label>
+          <input id="u" placeholder="anon" class="mono"/>
+          <label>Password</label>
+          <input id="p" type="password" placeholder="••••••••" class="mono"/>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+            <button class="btn" id="go">CONNECT</button>
+            <span class="hint">Simulasi edukasi—tidak benar-benar terhubung ke Tor.</span>
+          </div>
+        </div>`;
+      screen.appendChild(box);
+      document.getElementById('go').onclick = doLogin;
+    }
+
+    async function doLogin(){
+      const u = (document.getElementById('u')?.value || 'anon').trim();
+      setStatus('Resolving .onion via Tor nodes…');
+      await typeLines([
+        `[*] Bootstrapping Tor circuits… OK`,
+        `[*] Entry node: ${randIP()}  Guard: active`,
+        `[*] Middle node: ${randIP()}  Latency: ${rnd(40,130)}ms`,
+        `[*] Exit node: ${randIP()}  Country: XX`,
+        `[*] Handshake service: darknodeportal…onion`,
+        `AUTH user=${u} time=${now()}`,
+        `ACCESS GRANTED ▓▓▓▓▓▓▓▓▓ 100%`
+      ], 14);
+      setStatus('Logged in');
+      showTerminal(true);
+    }
+
+    function showTerminal(greet=false){
+      clearScreen();
+      const term = document.createElement('div');
+      term.className='mono';
+      term.innerHTML = `
+        <div>> Welcome to DarkNode (simulasi). Ketik <b>help</b>.</div>
+        <div style="margin-top:8px">
+          <span class="mono" id="prompt">darknode@portal:~$ </span>
+          <input id="cmd" class="mono" style="width:70%;background:#000;border:1px solid rgba(0,255,136,.3);color:var(--fg);border-radius:6px;padding:6px" autofocus />
+        </div>
+        <div id="out" style="margin-top:10px;white-space:pre-wrap"></div>`;
+      screen.appendChild(term);
+      const cmd = document.getElementById('cmd');
+      const out = document.getElementById('out');
+      const history=[]; let hi=-1;
+      if(greet){ out.textContent = `[${now()}] session started.\n`; }
+      cmd.addEventListener('keydown', (e)=>{
+        if(e.key==='Enter'){
+          const v = cmd.value.trim(); if(!v) return;
+          history.push(v); hi=history.length; printExec(v);
+          cmd.value='';
+        }else if(e.key==='ArrowUp'){ if(hi>0){ hi--; cmd.value=history[hi]||''; cmd.setSelectionRange(cmd.value.length,cmd.value.length); e.preventDefault(); } }
+        else if(e.key==='ArrowDown'){ if(hi<history.length){ hi++; cmd.value=history[hi]||''; cmd.setSelectionRange(cmd.value.length,cmd.value.length); e.preventDefault(); } }
+      });
+      function println(s=''){ out.textContent += s+'\n'; out.scrollTop = out.scrollHeight; }
+      function printExec(v){
+        println(`$ ${v}`);
+        const parts=v.split(/\s+/); const c=parts[0]; const arg=parts.slice(1);
+        switch(c){
+          case 'help':
+            println(`perintah: help, ls, markets, forum, leaks, scan, whoami, time, clear, exit`);
+            break;
+          case 'ls':
+            println(`./markets  ./forum  ./leaks  readme.txt`);
+            break;
+          case 'whoami':
+            println(`anon_${randId()}`);
+            break;
+          case 'time':
+            println(now());
+            break;
+          case 'scan':
+            println(`scanning hidden services...`);
+            for(let i=0;i<6;i++) println(`hs-${randId()}.onion  latency=${rnd(80,240)}ms  up=${Math.random()>0.2}`);
+            break;
+          case 'markets':
+            showMarkets(); break;
+          case 'forum':
+            showForum(); break;
+          case 'leaks':
+            showLeaks(); break;
+          case 'clear':
+            out.textContent=''; break;
+          case 'exit':
+            showLogin(); break;
+          default:
+            println(`command not found: ${c}`);
+        }
+      }
+    }
+
+    async function showMarkets(){
+      setStatus('Loading Markets…');
+      await typeLines([
+        '== Markets (Simulasi) ==',
+        '- vendor_ghost   rating: 4.9  status: online',
+        '- vendor_shadow  rating: 4.5  status: online',
+        '- vendor_null    rating: 3.8  status: offline',
+        '',
+        'Catatan: ini hanya tampilan palsu untuk edukasi UI.'
+      ], 14);
+      setStatus('Ready');
+    }
+
+    async function showForum(){
+      setStatus('Loading Forum…');
+      await typeLines([
+        '== Forum Thread (Simulasi) ==',
+        `[${now()}] anon_`+randId()+`: ada yang tau cara hardening server Debian?`,
+        `[${now()}] root_`+randId()+`: pakai fail2ban + ufw, basic dulu.`,
+        `[${now()}] mod_`+randId()+`: ingat, jangan post hal ilegal.`
+      ], 14);
+      setStatus('Ready');
+    }
+
+    async function showLeaks(){
+      setStatus('Loading Leaks…');
+      const rows = Array.from({length:8},()=>`REC-${rnd(100000,999999)}  HASH:${randId()}${randId()}  NOTE:SIMULASI`);
+      await typeLines(['== Leaks Viewer (Palsu) ==', ...rows, '', 'Semua data di atas hanya contoh.'], 14);
+      setStatus('Ready');
+    }
+
+    // Header buttons
+    document.getElementById('btnLogin').onclick = showLogin;
+    document.getElementById('btnTerminal').onclick = ()=>showTerminal(true);
+    document.getElementById('btnMarkets').onclick = showMarkets;
+    document.getElementById('btnForum').onclick = showForum;
+    document.getElementById('btnLeaks').onclick = showLeaks;
+    document.getElementById('btnClear').onclick = ()=>{ clearScreen(); setStatus('Idle'); };
+
+    // Start
+    showLogin();
+  </script>
+</body>
+</html>
